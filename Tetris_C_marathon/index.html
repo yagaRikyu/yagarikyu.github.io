@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>マラソンテトリス</title>
+<title>Tetris_C</title>
 <meta name="claude:search" content="iPhone向けの縦持ちテトリス。150ライン消すとクリアのマラソン専用で、落下速度は固定。画面上部がプレイ画面、下部3分の1がファミコン風の操作ボタン。ホールド、ネクスト、ゴースト表示つきで、音は出ない。ブロックパズルや落ちものゲームの一種。">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -72,7 +72,7 @@ function lock(){let top=true;for(const[a,b]of SH[p.t][p.r]){const y=p.y+b;board[
  const rows=[];board.forEach((r,y)=>r.every(v=>v)&&rows.push(y));p=null;
  if(rows.length){lines+=rows.length;if(rows.length==4)tetrisT=1300;clearRows=rows;clearT=CLEAR_MS;mode='clear'}else next()}
 function end(win){mode=win?'won':'over';held.L=held.R=held.D=0;dasDir=0;
- showOv(win?'CLEAR!<small>150ライン達成<br>もう一度プレイしますか?</small>':'GAME OVER<small>消したライン '+lines+' / '+GOAL+'<br>もう一度プレイしますか?</small>','リトライ')}
+ showOv(win?'CLEAR!<small>150Lines_clear<br>Retry?</small>':'GAME OVER<small>Lines '+lines+' / '+GOAL+'<br>Retry?</small>','Retry')}
 function start(){board=Array.from({length:ROWS},()=>Array(COLS).fill(0));hold=null;lines=0;bag=[];queue=[];for(let i=0;i<5;i++)queue.push(bagNext());clearRows=[];tetrisT=0;held.L=held.R=held.D=0;dasDir=0;sdAcc=0;mode='play';$('#ov').style.display='none';next()}
 
 function update(dt){
@@ -129,7 +129,7 @@ function draw(){
 let last=0;
 function loop(t){const dt=Math.min(t-last,50);last=t;update(dt);draw();requestAnimationFrame(loop)}
 window.addEventListener('resize',layout);window.addEventListener('orientationchange',()=>setTimeout(layout,200));
-layout();showOv('画面をタップしてスタート');
+layout();showOv('tap to start');
 requestAnimationFrame(t=>{last=t;loop(t)});
 </script>
 </body>
