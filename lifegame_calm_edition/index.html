@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang='ja'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>LifeGame Calm Edition</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#000;font-family:Arial,sans-serif}
+canvas{display:block}
+#ui{position:fixed;top:12px;left:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:rgba(20,20,20,.55);border:1px solid rgba(255,255,255,.08);border-radius:14px;color:#fff;backdrop-filter:blur(4px);z-index:5}
+label{font-size:13px}
+button{border:none;padding:7px 11px;border-radius:10px;cursor:pointer;background:rgba(255,255,255,.08);color:#fff}
+button:hover{background:rgba(255,255,255,.14)}
+#hint{position:fixed;right:14px;bottom:12px;color:rgba(255,255,255,.3);font-size:12px}
+</style>
+</head>
+<body>
+
+<div id='ui'>
+<label>cell <input type='color' id='aliveColor' value='#7fffd4'></label>
+<label>BG <input type='color' id='bgColor' value='#000000'></label>
+<label>speed<input type='range' id='speed' min='1' max='30' value='10'></label>
+<button id='toggleFullscreen'>FullScreen</button>
+<button id='toggleUI'>UI</button>
+<button id='reset'>reganerate</button>
+</div>
+
+<div id='hint'>TAB: UI / F: FullScreen</div>
+
+<canvas id='canvas'></canvas>
+
+<script>
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d',{alpha:false});
+
+let CELL_SIZE=10;
+let cols;
+let rows;
+let grid=[];
+
+let aliveColor='#7fffd4';
+let bgColor='#000000';
+let simSpeed=10;
+let uiVisible=true;
+
+function resizeCanvas(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+cols=Math.floor(canvas.width/CELL_SIZE);
+rows=Math.floor(canvas.height/CELL_SIZE);
+generateGrid();
+}
+
+window.addEventListener('resize',resizeCanvas);
+
+function generateGrid(){
+grid=[];
+for(let y=0;y<rows;y++){
+const row=[];
+for(let x=0;x<cols;x++){
+row.push(Math.random()>.86?1:0);
+}
+grid.push(row);
+}
+}
+
+function countNeighbors(x,y){
+let total=0;
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+if(dx===0&&dy===0)continue;
+const nx=(x+dx+cols)%cols;
+const ny=(y+dy+rows)%rows;
+total+=grid[ny][nx];
+}
+}
+return total;
+}
+
+function stepSimulation(){
+const next=[];
+
+for(let y=0;y<rows;y++){
+next[y]=[];
+
+for(let x=0;x<cols;x++){
+
+const n=countNeighbors(x,y);
+
+if(grid[y][x]){
+next[y][x]=(n===2||n===3)?1:0;
+}else{
+next[y][x]=(n===3)?1:0;
+}
+}
+}
+
+for(let i=0;i<6;i++){
+const rx=Math.floor(Math.random()*cols);
+const ry=Math.floor(Math.random()*rows);
+next[ry][rx]=Math.random()>.5?1:0;
+}
+
+grid=next;
+}
+
+function draw(){
+
+ctx.fillStyle=bgColor;
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.shadowBlur=4;
+ctx.shadowColor=aliveColor;
+
+ctx.fillStyle=aliveColor;
+
+for(let y=0;y<rows;y++){
+for(let x=0;x<cols;x++){
+
+if(grid[y][x]){
+
+ctx.fillRect(
+x*CELL_SIZE,
+y*CELL_SIZE,
+CELL_SIZE-1,
+CELL_SIZE-1
+);
+
+}
+}
+}
+
+ctx.shadowBlur=0;
+}
+
+let lastStep=0;
+
+function loop(timestamp){
+
+if(timestamp-lastStep>(1000/simSpeed)){
+
+stepSimulation();
+draw();
+
+lastStep=timestamp;
+}
+
+requestAnimationFrame(loop);
+}
+
+function toggleUI(){
+uiVisible=!uiVisible;
+document.getElementById('ui').style.display=
+uiVisible?'flex':'none';
+}
+
+function toggleFullscreen(){
+
+if(!document.fullscreenElement){
+document.documentElement.requestFullscreen();
+}else{
+document.exitFullscreen();
+}
+}
+
+document.getElementById('aliveColor').addEventListener('input',e=>{
+aliveColor=e.target.value;
+});
+
+document.getElementById('bgColor').addEventListener('input',e=>{
+bgColor=e.target.value;
+document.body.style.background=bgColor;
+});
+
+document.getElementById('speed').addEventListener('input',e=>{
+simSpeed=parseInt(e.target.value);
+});
+
+document.getElementById('toggleUI').addEventListener('click',toggleUI);
+document.getElementById('toggleFullscreen').addEventListener('click',toggleFullscreen);
+document.getElementById('reset').addEventListener('click',generateGrid);
+
+window.addEventListener('keydown',e=>{
+
+if(e.key==='Tab'){
+e.preventDefault();
+toggleUI();
+}
+
+if(e.key.toLowerCase()==='f'){
+toggleFullscreen();
+}
+});
+
+resizeCanvas();
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
